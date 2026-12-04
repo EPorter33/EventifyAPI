@@ -1,0 +1,128 @@
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        CONTROL_HOST = '16.170.224.67'
+        EC2_USER = 'ec2-user'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Downloading Ansible files from GitHub'
+
+                dir('ci-source') {
+                    checkout scm
+                }
+            }
+        }
+
+        stage('Install Python and Ansible') {
+            steps {
+
+                sshagent(credentials: ['ec2-host']) {
+
+                    sh '''
+                    ssh -A \
+                        -o StrictHostKeyChecking=no \
+                        -o UserKnownHostsFile=/dev/null \
+                        "$EC2_USER@$CONTROL_HOST" 'bash -se' <<'EOF'
+
+                        set -e
+
+                        echo "Installing Python"
+
+                        sudo dnf install -y python3 python3-pip
+
+                        echo "Creating Ansible Virtual Environment"
+
+                        if [ ! -d "$HOME/ansible-venv" ]; then
+                            python3 -m venv "$HOME/ansible-venv"
+                        fi
+
+                        echo "Installing Ansible"
+
+                        "$HOME/ansible-venv/bin/pip" install ansible-core
+
+                        "$HOME/ansible-venv/bin/ansible" --version
+
+EOF
+                    '''
+                }
+            }
+        }
+
+        stage('Copy Ansible Files') {
+            steps {
+
+                sshagent(credentials: ['ec2-host']) {
+
+                    sh '''
+                    SSH_OPTIONS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+
+                    ssh $SSH_OPTIONS \
+                        "$EC2_USER@$CONTROL_HOST" \
+                        'mkdir -p ~/eventify-ansible'
+
+                    scp $SSH_OPTIONS \
+                        ci-source/ansible/inventory.ini \
+                        ci-source/ansible/deploy.yml \
+                        "$EC2_USER@$CONTROL_HOST:~/eventify-ansible/"
+                    '''
+                }
+            }
+        }
+
+        stage('Run Ansible Deployment') {
+            steps {
+
+                sshagent(credentials: ['ec2-host']) {
+
+                    sh '''
+                    ssh -A \
+                        -o StrictHostKeyChecking=no \
+                        -o UserKnownHostsFile=/dev/null \
+                        "$EC2_USER@$CONTROL_HOST" 'bash -se' <<'EOF'
+
+                        set -e
+
+                        cd "$HOME/eventify-ansible"
+
+                        echo "Checking SSH Agent Forwarding"
+
+                        test -n "$SSH_AUTH_SOCK"
+
+                        export ANSIBLE_HOST_KEY_CHECKING=False
+
+                        echo "Running Playbook"
+
+                        "$HOME/ansible-venv/bin/ansible-playbook" \
+                            -i inventory.ini \
+                            deploy.yml
+
+                        echo "Deployment Complete"
+
+EOF
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+
+        success {
+            echo 'Eventify deployment completed successfully!'
+        }
+
+        failure {
+            echo 'Deployment failed. Check Jenkins Console Output.'
+        }
+    }
+}

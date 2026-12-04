@@ -74,7 +74,7 @@ pipeline {
                 dir('ci-runtime') {
 
                     sh '''
-                        APP_PORT=$(docker-compose port eventifyapi 5000 | cut -d: -f2)
+                        APP_PORT=$(docker-compose port eventifyapi 80 | cut -d: -f2)
 
                         echo "Detected application port: $APP_PORT"
 
@@ -126,7 +126,7 @@ pipeline {
 
                 echo 'Deploying Eventify API to AWS EC2'
 
-                sshagent(credentials: ['ec2-ssh-key']) {
+                sshagent(credentials: ['ec2-host']) {
 
                     sh '''
                        ssh -o StrictHostKeyChecking=no \

@@ -71,9 +71,9 @@ EOF
                         'mkdir -p ~/eventify-ansible'
 
                     scp $SSH_OPTIONS \
-                        ci-source/ansible/inventory.ini \
-                        ci-source/ansible/deploy.yml \
-                        "$EC2_USER@$CONTROL_HOST:~/eventify-ansible/"
+                    ci-source/wwwroot/ansible/inventory.ini \
+                    ci-source/wwwroot/ansible/deploy.yml \
+                    "$EC2_USER@$CONTROL_HOST:~/eventify-ansible/"
                     '''
                 }
             }

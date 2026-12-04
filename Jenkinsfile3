@@ -3,12 +3,16 @@ pipeline {
 
     options {
         skipDefaultCheckout(true)
+        disableConcurrentBuilds()
     }
 
     environment {
         IMAGE_REPO = 'ejporter/eventifyapi'
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
         DOCKERHUB_USERNAME = 'ejporter'
+
+        EC2_HOST = '16.170.224.67'
+        EC2_USER = 'ec2-user'
     }
 
     stages {
@@ -116,6 +120,51 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to EC2') {
+            steps {
+
+                echo 'Deploying Eventify API to AWS EC2'
+
+                sshagent(credentials: ['ec2-ssh-key']) {
+
+                    sh '''
+                       ssh -o StrictHostKeyChecking=no \
+                           -o UserKnownHostsFile=/dev/null \
+                           "${EC2_USER}@${EC2_HOST}" \
+                           "IMAGE_REPO=${IMAGE_REPO} IMAGE_TAG=latest bash -se" <<'EOF'
+
+                            set -e
+
+                            echo "Checking Docker installation"
+
+                            if ! command -v docker >/dev/null 2>&1; then
+                                sudo dnf install -y docker
+                            fi
+
+                            sudo systemctl enable --now docker
+
+                            echo "Pulling latest Eventify image"
+                            sudo docker pull "$IMAGE_REPO:$IMAGE_TAG"
+
+                            echo "Removing previous container"
+                            sudo docker rm -f eventifyapi || true
+
+                            echo "Starting Eventify API container"
+                            sudo docker run -d \
+                                --name eventifyapi \
+                                --restart unless-stopped \
+                                -p 5000:5000 \
+                                "$IMAGE_REPO:$IMAGE_TAG"
+
+                            echo "Checking running containers"
+                            sudo docker ps
+
+EOF
+                    '''
+                }
+            }
+        }
     }
 
     post {
@@ -163,7 +212,7 @@ pipeline {
         }
 
         success {
-            echo 'Pipeline CI checks passed.'
+            echo 'Pipeline CI/CD checks passed and deployment completed.'
         }
 
         failure {

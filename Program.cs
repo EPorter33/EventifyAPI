@@ -38,8 +38,3 @@ app.Use(async (context, next) =>
 app.MapControllers();
 
 app.Run();
-
-// 5️⃣ Map controller routes
-app.MapControllers();
-
-app.Run();

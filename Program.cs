@@ -25,6 +25,20 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// 5️⃣ Log incoming requests
+app.Use(async (context, next) =>
+{
+    Console.WriteLine(
+        $"[{Environment.MachineName}] {context.Request.Method} {context.Request.Path}{context.Request.QueryString}");
+
+    await next();
+});
+
+// 6️⃣ Map controller routes
+app.MapControllers();
+
+app.Run();
+
 // 5️⃣ Map controller routes
 app.MapControllers();
 

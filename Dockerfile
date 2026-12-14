@@ -13,4 +13,5 @@ WORKDIR /publish
 COPY --from=build /publish .
 
 ENV ASPNETCORE_URLS="http://0.0.0.0:5000"
+EXPOSE 5000
 ENTRYPOINT ["dotnet", "EventifyAPI.dll"]

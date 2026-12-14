@@ -88,7 +88,7 @@ pipeline {
                         READY=false
                         for attempt in $(seq 1 30); do
                             if curl --fail --silent --show-error \
-                                "http://127.0.0.1:$APP_PORT/api/events" >/dev/null; then
+                            "http://host.docker.internal:$APP_PORT/api/events" >/dev/null; then
                                 READY=true
                                 break
                             fi
@@ -104,17 +104,17 @@ pipeline {
                         echo "===== CURL TEST ====="
 
                         curl --fail --show-error --verbose \
-                            "http://127.0.0.1:$APP_PORT/"
+                        "http://host.docker.internal:$APP_PORT/"
 
                         echo "===== SWAGGER TEST ====="
 
                         curl --fail --show-error --verbose \
                             --location \
-                            "http://127.0.0.1:$APP_PORT/swagger"
+                            "http://host.docker.internal:$APP_PORT/swagger"
 
                         echo "===== API CRUD SMOKE TEST ====="
 
-                        BASE_URL="http://127.0.0.1:$APP_PORT"
+                        BASE_URL="http://host.docker.internal:$APP_PORT"
                         EVENT_ID=""
 
                         cleanup_event() {

@@ -133,8 +133,7 @@ pipeline {
                             --data '{"title":"Pipeline CRUD Test","date":"2026-12-31","location":"Jenkins","description":"Temporary CRUD smoke test"}' \
                             "$BASE_URL/api/events")
 
-                        EVENT_ID=$(printf '%s' "$CREATE_RESPONSE" |
-                            sed -n 's/.*"id"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p')
+                        EVENT_ID=$(echo "$CREATE_RESPONSE" | grep -o '"id":[0-9]*' | cut -d: -f2)
 
                         test -n "$EVENT_ID"
                         echo "Created event ID: $EVENT_ID"

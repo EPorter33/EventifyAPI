@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eventifyapp
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: eventifyapp
+  template:
+    metadata:
+      labels:
+        app: eventifyapp
+    spec:
+      containers:
+        - name: eventifyapi
+          image: ejporter/eventifyapi:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000

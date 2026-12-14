@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EventifyAPI.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c4bfdd83faa4dbdf616713acdc1b71ce00d120f8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+055b108bfbca84cab6f55e5164675c246534732f")]
 [assembly: System.Reflection.AssemblyProductAttribute("EventifyAPI.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EventifyAPI.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -165,3 +165,14 @@ C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\obj\Debug\net10.0\refint\E
 C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\obj\Debug\net10.0\EventifyAPI.Tests.pdb
 C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\obj\Debug\net10.0\EventifyAPI.Tests.genruntimeconfig.cache
 C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\obj\Debug\net10.0\ref\EventifyAPI.Tests.dll
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\appsettings.Development.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\appsettings.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.deps.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.runtimeconfig.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.staticwebassets.endpoints.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.staticwebassets.runtime.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests.deps.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests.runtimeconfig.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\obj\Debug\net10.0\EventifyAPI.Tests.sourcelink.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\obj\EventifyAPI.Tests.csproj.nuget.dgspec.json
+C:\Users\T\source\repos\EventifyAPI\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\bin\Debug\net10.0\EventifyAPI.Tests\obj\project.assets.json

@@ -68,12 +68,12 @@ pipeline {
                             -e ASPNETCORE_ENVIRONMENT=Development \
                             "$IMAGE_ID"
 
-                        TEST_IP=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' eventifyapi-test)
-                        test -n "$TEST_IP"
-
                         for i in $(seq 1 20); do
-                            if curl --fail --silent --show-error \
-                                "http://${TEST_IP}:5000/swagger/index.html" \
+                            if docker run --rm \
+                                --network "container:eventifyapi-test" \
+                                curlimages/curl:8.12.1 \
+                                --fail --silent --show-error \
+                                http://127.0.0.1:5000/swagger/index.html \
                                 >/dev/null 2>&1
                             then
                                 echo "HTTP test passed"
@@ -83,6 +83,8 @@ pipeline {
 
                             if [ "$i" -eq 20 ]; then
                                 echo "Web application test failed"
+                                echo "Container status:"
+                                docker inspect --format 'Status={{.State.Status}} ExitCode={{.State.ExitCode}} Error={{.State.Error}}' eventifyapi-test || true
                                 docker logs eventifyapi-test || true
                                 docker rm -f eventifyapi-test >/dev/null 2>&1 || true
                                 exit 1

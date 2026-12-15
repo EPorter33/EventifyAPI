@@ -44,41 +44,66 @@ pipeline {
         stage('Build') {
             steps {
                 dir('ci-runtime') {
-
                     sh '''
                         docker-compose down --remove-orphans || true
-                    '''
-
-                    sh '''
                         docker-compose build eventifyapi
                     '''
                 }
             }
         }
 
-        stage('Run Containers') {
+        stage('Testing') {
             steps {
                 dir('ci-runtime') {
-
                     sh '''
-                        docker-compose up -d --no-build db eventifyapi
-                        docker-compose ps -a
+                        set -e
+
+                        IMAGE_ID=$(docker inspect --format='{{.Id}}' ci-runtime-eventifyapi:latest)
+                        test -n "$IMAGE_ID"
+
+                        docker rm -f eventifyapi-test >/dev/null 2>&1 || true
+
+                        docker run -d \
+                            --name eventifyapi-test \
+                            -e ASPNETCORE_ENVIRONMENT=Development \
+                            "$IMAGE_ID"
+
+                        for i in $(seq 1 20); do
+                            if docker run --rm \
+                                --network "container:eventifyapi-test" \
+                                curlimages/curl:8.12.1 \
+                                --fail --silent --show-error \
+                                http://127.0.0.1:5000/swagger/index.html \
+                                >/dev/null 2>&1
+                            then
+                                echo "HTTP test passed"
+                                docker rm -f eventifyapi-test >/dev/null
+                                exit 0
+                            fi
+
+                            if [ "$i" -eq 20 ]; then
+                                echo "Web application test failed"
+                                echo "Container status:"
+                                docker inspect --format 'Status={{.State.Status}} ExitCode={{.State.ExitCode}} Error={{.State.Error}}' eventifyapi-test || true
+                                docker logs eventifyapi-test || true
+                                docker rm -f eventifyapi-test >/dev/null 2>&1 || true
+                                exit 1
+                            fi
+
+                            sleep 3
+                        done
                     '''
                 }
             }
         }
 
-        
-
         stage('Push to Docker Hub') {
             steps {
                 dir('ci-runtime') {
-
                     sh '''
                         set +x
 
-                        IMAGE_ID=$(docker-compose images -q eventifyapi)
-
+                        IMAGE_ID=$(docker inspect --format='{{.Id}}' ci-runtime-eventifyapi:latest)
                         test -n "$IMAGE_ID"
 
                         docker tag "$IMAGE_ID" "$IMAGE_REPO:latest"
@@ -158,6 +183,8 @@ EOF
 
                         sh '''
                             if command -v docker > /dev/null; then
+
+                                docker rm -f eventifyapi-test >/dev/null 2>&1 || true
 
                                 docker-compose ps -a || true
 

@@ -4,7 +4,8 @@ WORKDIR /home/app
 
 COPY . .
 
-RUN dotnet restore EventifyAPI.csproj
+RUN dotnet restore EventifyAPI.Tests/EventifyAPI.Tests.csproj
+RUN dotnet test EventifyAPI.Tests/EventifyAPI.Tests.csproj --no-restore --configuration Release
 RUN dotnet publish EventifyAPI.csproj -c Release -o /publish
 
 # Stage 2: Runtime using .NET 10 ASP.NET image
